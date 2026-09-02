@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FERROVIA — Engineered Storage Infrastructure</title>
+<meta name="description" content="FERROVIA designs and manufactures heavy-duty industrial storage racking, mezzanine floors and material handling infrastructure engineered to hold civilization up.">
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<!-- Bootstrap 5 -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+
+<style>
+/* ============================================================
+   TOKENS
+============================================================ */
+:root{
+  --void:#08090b;
+  --steel-900:#0e0f13;
+  --steel-800:#16181d;
+  --steel-700:#1e2127;
+  --line:#2a2d34;
+  --silver:#cdd1d9;
+  --silver-dim:#868c99;
+  --white:#f4f5f7;
+  --amber:#e8a94c;
+  --amber-soft:rgba(232,169,76,.14);
+  --cyan:#5fb8c9;
+  --cyan-soft:rgba(95,184,201,.14);
+  --font-display:'Bricolage Grotesque', sans-serif;
+  --font-body:'Inter', sans-serif;
+  --font-mono:'JetBrains Mono', monospace;
+  --ease:cubic-bezier(.16,.84,.44,1);
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--void);
+  color:var(--silver);
+  font-family:var(--font-body);
+  overflow-x:hidden;
+  cursor:none;
+}
+@media (max-width: 900px){ body{cursor:auto;} }
+
+::selection{background:var(--amber);color:var(--void);}
+
+h1,h2,h3,h4{
+  font-family:var(--font-display);
+  color:var(--white);
+  margin:0;
+  letter-spacing:-.02em;
+}
+
+p{color:var(--silver-dim); line-height:1.7;}
+
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:.72rem;
+  letter-spacing:.28em;
+  text-transform:uppercase;
+  color:var(--amber);
+  display:inline-flex;
+  align-items:center;
+  gap:.6rem;
+}
+.eyebrow::before{
+  content:'';
+  width:22px;height:1px;background:var(--amber);
+  display:inline-block;
+}
+
+.container-wide{
+  width:100%;
+  max-width:1400px;
+  margin:0 auto;
+  padding:0 6vw;
+}
+
+a{text-decoration:none;}
+
+/* ============================================================
+   CURSOR
+============================================================ */
+#cursor-dot, #cursor-ring{
+  position:fixed; top:0; left:0;
+  pointer-events:none; z-index:9999;
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  will-change:transform;
+}
+#cursor-dot{width:6px;height:6px;background:var(--amber);}
+#cursor-ring{
+  width:36px;height:36px;border:1px solid rgba(232,169,76,.5);
+  transition:width .25s var(--ease), height .25s var(--ease), border-color .25s var(--ease), background .25s var(--ease);
+}
+#cursor-ring.hover{width:64px;height:64px;background:rgba(232,169,76,.08);border-color:var(--amber);}
+@media (max-width: 900px){ #cursor-dot, #cursor-ring{display:none;} }
+
+/* ============================================================
+   PRELOADER
+============================================================ */
+#preloader{
+  position:fixed; inset:0; z-index:10000;
+  background:var(--void);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  transition:opacity .8s var(--ease), visibility .8s var(--ease);
+}
+#preloader.done{opacity:0; visibility:hidden;}
+.pre-mark{font-family:var(--font-mono); font-size:.75rem; letter-spacing:.3em; color:var(--silver-dim); margin-bottom:1.2rem;}
+.pre-bar{width:220px; height:1px; background:var(--line); position:relative; overflow:hidden;}
+.pre-bar::after{
+  content:''; position:absolute; left:0; top:0; height:100%; width:0%;
+  background:var(--amber); animation:loadbar 1.6s var(--ease) forwards;
+}
+@keyframes loadbar{ to{width:100%;} }
+
+/* ============================================================
+   LOAD-PATH SPINE (signature element)
+============================================================ */
+#spine-wrap{
+  position:fixed; left:26px; top:0; bottom:0; width:2px; z-index:40;
+  display:none;
+}
+@media (min-width: 992px){ #spine-wrap{display:block;} }
+#spine-track{ position:absolute; inset:0; background:var(--line); }
+#spine-fill{
+  position:absolute; left:0; top:0; width:100%; height:0%;
+  background:linear-gradient(180deg, var(--cyan), var(--amber));
+  box-shadow:0 0 12px rgba(232,169,76,.6);
+  transition:height .05s linear;
+}
+.spine-rivet{
+  position:absolute; left:50%; width:6px; height:6px; border-radius:50%;
+  background:var(--steel-700); border:1px solid var(--line);
+  transform:translateX(-50%);
+}
+#spine-load{
+  position:absolute; left:14px; top:0; transform:translateY(-50%);
+  font-family:var(--font-mono); font-size:.65rem; color:var(--amber);
+  white-space:nowrap; letter-spacing:.05em;
+}
+
+/* ============================================================
+   BACKGROUND ATMOSPHERE
+============================================================ */
+.grain{
+  position:fixed; inset:0; z-index:2; pointer-events:none; opacity:.035; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.grid-overlay{
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(205,209,217,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(205,209,217,.05) 1px, transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse at center, black 40%, transparent 85%);
+}
+
+/* ============================================================
+   NAVBAR
+============================================================ */
+#navbar{
+  position:fixed; top:16px; left:50%; transform:translateX(-50%);
+  width:min(94%, 1200px); z-index:1000;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:.75rem 1.4rem;
+  background:rgba(14,15,19,.55);
+  backdrop-filter:blur(18px) saturate(140%);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:100px;
+  transition:padding .4s var(--ease), background .4s var(--ease);
+}
+#navbar.scrolled{ padding:.55rem 1.4rem; background:rgba(10,11,14,.78); }
+.brand{
+  font-family:var(--font-display); font-weight:700; font-size:1.05rem; color:var(--white);
+  letter-spacing:.02em; display:flex; align-items:center; gap:.5rem;
+}
+.brand span{color:var(--amber);}
+.nav-links{ display:flex; gap:2rem; list-style:none; margin:0; padding:0; }
+.nav-links a{
+  font-family:var(--font-mono); font-size:.72rem; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--silver-dim); position:relative; padding-bottom:3px;
+}
+.nav-links a::after{
+  content:''; position:absolute; left:0; bottom:0; width:0; height:1px; background:var(--amber);
+  transition:width .3s var(--ease);
+}
+.nav-links a:hover, .nav-links a.active{color:var(--white);}
+.nav-links a.active::after, .nav-links a:hover::after{width:100%;}
+.nav-cta{
+  font-family:var(--font-mono); font-size:.7rem; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--void); background:var(--amber); padding:.55rem 1.2rem; border-radius:100px;
+}
+@media (max-width: 900px){ .nav-links{display:none;} }
+
+/* ============================================================
+   BUTTONS
+============================================================ */
+.btn-lux{
+  display:inline-flex; align-items:center; gap:.7rem;
+  font-family:var(--font-mono); font-size:.75rem; letter-spacing:.08em; text-transform:uppercase;
+  padding:1rem 1.8rem; border-radius:100px; border:1px solid rgba(255,255,255,.16);
+  color:var(--white); background:rgba(255,255,255,.03); position:relative; overflow:hidden;
+}
+.btn-lux.primary{ background:var(--amber); color:var(--void); border-color:var(--amber); }
+.btn-lux i{ transition:transform .3s var(--ease); }
+.btn-lux:hover i{ transform:translateX(4px); }
+.magnetic{ transition:transform .15s var(--ease); }
+
+/* ============================================================
+   HERO
+============================================================ */
+#hero{
+  position:relative; min-height:100vh; display:flex; flex-direction:column;
+  justify-content:flex-end; overflow:hidden; padding-bottom:4.5rem;
+}
+#hero-bg{
+  position:absolute; inset:0; z-index:0;
+  background:url('https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=2000&q=80') center/cover no-repeat;
+  transform:scale(1.12);
+  animation:heroZoom 24s ease-in-out infinite alternate;
+}
+@keyframes heroZoom{ from{transform:scale(1.12);} to{transform:scale(1.02);} }
+#hero-bg::after{
+  content:''; position:absolute; inset:0;
+  background:
+    linear-gradient(180deg, rgba(8,9,11,.55) 0%, rgba(8,9,11,.4) 40%, rgba(8,9,11,.96) 100%),
+    linear-gradient(90deg, rgba(8,9,11,.9) 0%, rgba(8,9,11,.15) 45%, rgba(8,9,11,.5) 100%);
+}
+.hero-particles{ position:absolute; inset:0; z-index:1; pointer-events:none; }
+.particle{
+  position:absolute; width:3px; height:3px; border-radius:50%;
+  background:var(--amber); opacity:.5;
+  animation:floatUp linear infinite;
+}
+@keyframes floatUp{
+  from{ transform:translateY(0) translateX(0); opacity:0; }
+  10%{ opacity:.6; }
+  90%{ opacity:.4; }
+  to{ transform:translateY(-100vh) translateX(20px); opacity:0; }
+}
+.hero-content{ position:relative; z-index:2; }
+.hero-eyebrow-row{
+  display:flex; align-items:center; gap:1rem; margin-bottom:1.6rem;
+}
+.hero-title{
+  font-size:clamp(3rem, 9vw, 7.5rem);
+  line-height:.92; font-weight:800; text-transform:uppercase;
+}
+.hero-title .word{
+  display:inline-block; overflow:hidden; vertical-align:top;
+}
+.hero-title .word span{
+  display:inline-block; transform:translateY(110%);
+  animation:wordUp 1s var(--ease) forwards;
+}
+.hero-title .word:nth-child(1) span{animation-delay:.15s;}
+.hero-title .word:nth-child(2) span{animation-delay:.32s; color:transparent; -webkit-text-stroke:1.5px var(--white);}
+.hero-title .word:nth-child(3) span{animation-delay:.48s;}
+@keyframes wordUp{ to{transform:translateY(0);} }
+.hero-sub{
+  max-width:520px; font-size:1.05rem; margin-top:1.6rem; margin-bottom:2.2rem;
+  color:var(--silver);
+}
+.hero-actions{ display:flex; gap:1rem; flex-wrap:wrap; align-items:center; }
+.hero-meta{
+  position:absolute; right:6vw; bottom:4.5rem; z-index:2;
+  display:flex; flex-direction:column; gap:1.6rem; text-align:right;
+}
+.hero-meta .num{ font-family:var(--font-display); font-size:2.2rem; color:var(--white); }
+.hero-meta .lbl{ font-family:var(--font-mono); font-size:.65rem; letter-spacing:.14em; text-transform:uppercase; color:var(--silver-dim); }
+@media (max-width: 992px){ .hero-meta{display:none;} }
+
+.scroll-indicator{
+  position:absolute; left:6vw; bottom:2rem; z-index:2;
+  display:flex; align-items:center; gap:.7rem;
+  font-family:var(--font-mono); font-size:.65rem; letter-spacing:.14em; text-transform:uppercase; color:var(--silver-dim);
+}
+.scroll-indicator .line{ width:1px; height:34px; background:linear-gradient(var(--amber), transparent); animation:scrollLine 1.8s ease-in-out infinite; }
+@keyframes scrollLine{ 0%,100%{opacity:.3;} 50%{opacity:1;} }
+
+/* ============================================================
+   SECTION SCAFFOLD
+============================================================ */
+section{ position:relative; }
+.section-pad{ padding:9rem 0; }
+.section-head{ margin-bottom:4rem; display:flex; justify-content:space-between; align-items:flex-end; gap:2rem; flex-wrap:wrap; }
+.section-title{ font-size:clamp(2.2rem, 4.5vw, 3.6rem); margin-top:1rem; max-width:700px; }
+.reveal{ opacity:0; transform:translateY(60px); transition:opacity 1s var(--ease), transform 1s var(--ease); }
+.reveal.in{ opacity:1; transform:translateY(0); }
+.reveal-scale{ opacity:0; transform:scale(.92); transition:opacity 1.1s var(--ease), transform 1.1s var(--ease); }
+.reveal-scale.in{ opacity:1; transform:scale(1); }
+
+/* ============================================================
+   MARQUEE STAT STRIP
+============================================================ */
+#stat-strip{
+  border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+  padding:2.4rem 0; background:var(--steel-900);
+}
+.stat-row{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:2rem; }
+.stat-item{ text-align:left; }
+.stat-item .num{
+  font-family:var(--font-display); font-size:clamp(2rem,4vw,3.2rem); color:var(--white); font-weight:700;
+  display:flex; align-items:baseline; gap:.2rem;
+}
+.stat-item .num .suffix{ color:var(--amber); font-size:1.4rem; }
+.stat-item .lbl{ font-family:var(--font-mono); font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--silver-dim); margin-top:.4rem; }
+
+/* ============================================================
+   PRODUCT SHOWCASE
+============================================================ */
+.product-panel{
+  min-height:100vh; display:flex; align-items:center;
+  border-bottom:1px solid var(--line);
+  position:relative; overflow:hidden;
+}
+.product-bignum{
+  position:absolute; top:-4rem; right:-1rem; z-index:0;
+  font-family:var(--font-display); font-weight:800; font-size:clamp(9rem,22vw,18rem);
+  color:transparent; -webkit-text-stroke:1px rgba(255,255,255,.06); line-height:1; user-select:none;
+}
+.product-grid{ position:relative; z-index:1; display:grid; grid-template-columns:1.05fr .95fr; gap:4rem; align-items:center; width:100%; }
+.product-panel:nth-child(even) .product-grid{ direction:rtl; }
+.product-panel:nth-child(even) .product-grid > *{ direction:ltr; }
+@media (max-width: 992px){ .product-grid{ grid-template-columns:1fr; gap:2.5rem; } .product-panel:nth-child(even) .product-grid{direction:ltr;} }
+
+.product-media{
+  position:relative; border-radius:18px; overflow:hidden; aspect-ratio:4/5;
+  border:1px solid rgba(255,255,255,.08);
+}
+.product-media img{
+  width:100%; height:100%; object-fit:cover; transition:transform .9s var(--ease), filter .9s var(--ease);
+  filter:saturate(.85) contrast(1.05);
+}
+.product-panel:hover .product-media img{ transform:scale(1.06) rotate(-.4deg); }
+.product-media::after{
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(180deg, transparent 55%, rgba(8,9,11,.85) 100%);
+}
+.product-media .tag{
+  position:absolute; top:1.2rem; left:1.2rem; z-index:2;
+  font-family:var(--font-mono); font-size:.65rem; letter-spacing:.1em; text-transform:uppercase;
+  padding:.5rem .9rem; border-radius:100px; background:rgba(8,9,11,.6); backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.1); color:var(--amber);
+}
+.product-specs{ list-style:none; padding:0; margin:2rem 0 0; display:grid; gap:.9rem; }
+.product-specs li{
+  display:flex; justify-content:space-between; padding-bottom:.9rem; border-bottom:1px solid var(--line);
+  font-family:var(--font-mono); font-size:.82rem; color:var(--silver-dim);
+}
+.product-specs li span:last-child{ color:var(--white); }
+.product-copy .eyebrow{ margin-bottom:1rem; }
+.product-title{ font-size:clamp(2.2rem,4vw,3.4rem); line-height:1.02; margin-bottom:1.2rem; }
+.product-desc{ max-width:460px; margin-bottom:1rem; }
+
+/* ============================================================
+   FEATURE HIGHLIGHTS
+============================================================ */
+.feature-card{
+  display:flex; align-items:center; gap:2.4rem;
+  padding:2.4rem 2rem; border:1px solid var(--line); border-radius:20px;
+  background:linear-gradient(180deg, rgba(255,255,255,.02), transparent);
+  position:relative; overflow:hidden; margin-bottom:1.1rem;
+  transition:border-color .4s var(--ease), transform .4s var(--ease);
+}
+.feature-card:hover{ border-color:rgba(232,169,76,.5); transform:translateX(6px); }
+.feature-card::before{
+  content:''; position:absolute; inset:-1px; opacity:0; transition:opacity .4s;
+  background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%), var(--amber-soft), transparent 70%);
+}
+.feature-card:hover::before{ opacity:1; }
+.feature-icon{
+  width:64px; height:64px; min-width:64px; border-radius:14px;
+  display:flex; align-items:center; justify-content:center; font-size:1.4rem; color:var(--amber);
+  background:var(--steel-800); border:1px solid var(--line);
+}
+.feature-title{ font-size:1.3rem; margin-bottom:.4rem; }
+.feature-num{ font-family:var(--font-mono); font-size:.75rem; color:var(--silver-dim); }
+
+/* ============================================================
+   COMPARISON
+============================================================ */
+.compare-wrap{ overflow-x:auto; border:1px solid var(--line); border-radius:18px; }
+table.compare{ width:100%; border-collapse:collapse; min-width:760px; }
+table.compare th, table.compare td{ padding:1.3rem 1.6rem; text-align:left; border-bottom:1px solid var(--line); }
+table.compare th{
+  font-family:var(--font-mono); font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--silver-dim);
+  background:var(--steel-900);
+}
+table.compare td{ font-size:.92rem; color:var(--silver); }
+table.compare td.hl{ color:var(--amber); font-weight:600; }
+table.compare tbody tr{ transition:background .3s; }
+table.compare tbody tr:hover{ background:rgba(255,255,255,.02); }
+table.compare tr:last-child td{ border-bottom:none; }
+table.compare i.fa-check{ color:var(--cyan); }
+table.compare i.fa-xmark{ color:var(--silver-dim); opacity:.4; }
+
+/* ============================================================
+   INDUSTRIES
+============================================================ */
+.industry-panel{
+  padding:2.6rem 1.8rem; border-radius:20px; border:1px solid var(--line);
+  background:rgba(255,255,255,.02); backdrop-filter:blur(6px);
+  height:100%; transition:transform .4s var(--ease), border-color .4s;
+  position:relative;
+}
+.industry-panel:hover{ transform:translateY(-8px); border-color:rgba(95,184,201,.5); }
+.industry-panel i{ font-size:1.6rem; color:var(--cyan); margin-bottom:1.4rem; display:block; }
+.industry-panel h4{ font-size:1.15rem; margin-bottom:.6rem; }
+.industry-panel p{ font-size:.9rem; margin:0; }
+
+/* ============================================================
+   TIMELINE
+============================================================ */
+.timeline{ position:relative; padding-left:3rem; }
+.timeline::before{
+  content:''; position:absolute; left:6px; top:6px; bottom:6px; width:1px;
+  background:linear-gradient(var(--line), var(--line));
+}
+.timeline-fill{
+  position:absolute; left:6px; top:6px; width:1px; height:0%;
+  background:linear-gradient(var(--cyan), var(--amber)); transition:height .3s;
+}
+.timeline-item{ position:relative; padding-bottom:4rem; }
+.timeline-item:last-child{ padding-bottom:0; }
+.timeline-item::before{
+  content:''; position:absolute; left:-3rem; top:4px; width:13px; height:13px; border-radius:50%;
+  background:var(--steel-800); border:2px solid var(--line);
+  transition:border-color .4s, background .4s;
+}
+.timeline-item.in::before{ border-color:var(--amber); background:var(--amber); }
+.timeline-year{ font-family:var(--font-mono); color:var(--amber); font-size:.85rem; letter-spacing:.08em; }
+.timeline-item h4{ font-size:1.5rem; margin:.5rem 0 .6rem; }
+.timeline-item p{ max-width:520px; }
+
+/* ============================================================
+   GALLERY
+============================================================ */
+.gallery-item{ position:relative; overflow:hidden; border-radius:16px; }
+.gallery-item img{ width:100%; height:100%; object-fit:cover; display:block; transition:transform .8s var(--ease); filter:saturate(.85); }
+.gallery-item:hover img{ transform:scale(1.09); }
+.gallery-item .overlay{
+  position:absolute; inset:0; background:linear-gradient(180deg, transparent 50%, rgba(8,9,11,.9) 100%);
+  display:flex; align-items:flex-end; padding:1.2rem; opacity:0; transition:opacity .4s;
+}
+.gallery-item:hover .overlay{ opacity:1; }
+.overlay span{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--white); }
+
+/* ============================================================
+   TESTIMONIALS
+============================================================ */
+.testi-track{ position:relative; min-height:280px; }
+.testi-slide{
+  position:absolute; inset:0; opacity:0; transform:translateY(24px);
+  transition:opacity .7s var(--ease), transform .7s var(--ease); pointer-events:none;
+}
+.testi-slide.active{ opacity:1; transform:translateY(0); pointer-events:auto; }
+.testi-card{
+  border:1px solid var(--line); border-radius:22px; padding:3rem;
+  background:linear-gradient(180deg, rgba(255,255,255,.03), transparent);
+  max-width:780px; margin:0 auto; text-align:center;
+}
+.testi-card .quote-mark{ font-family:var(--font-display); font-size:3.5rem; color:var(--amber); line-height:1; display:block; margin-bottom:1rem; }
+.testi-card p{ font-size:1.25rem; color:var(--white); font-family:var(--font-display); font-weight:400; line-height:1.5; }
+.testi-person{ display:flex; align-items:center; justify-content:center; gap:.8rem; margin-top:1.6rem; }
+.testi-person img{ width:42px; height:42px; border-radius:50%; object-fit:cover; }
+.testi-person .name{ color:var(--white); font-size:.9rem; }
+.testi-person .role{ color:var(--silver-dim); font-size:.75rem; font-family:var(--font-mono); }
+.testi-dots{ display:flex; gap:.5rem; justify-content:center; margin-top:2rem; }
+.testi-dots button{ width:8px; height:8px; border-radius:50%; border:none; background:var(--line); }
+.testi-dots button.active{ background:var(--amber); width:22px; border-radius:4px; transition:all .3s; }
+
+/* ============================================================
+   CTA
+============================================================ */
+#cta{
+  position:relative; padding:8rem 0; text-align:center; overflow:hidden;
+  border-top:1px solid var(--line);
+}
+#cta .mesh{
+  position:absolute; inset:0; z-index:0;
+  background:
+    radial-gradient(600px circle at 20% 30%, var(--amber-soft), transparent 60%),
+    radial-gradient(600px circle at 80% 70%, var(--cyan-soft), transparent 60%);
+  animation:meshShift 12s ease-in-out infinite alternate;
+}
+@keyframes meshShift{ from{ transform:scale(1) translate(0,0);} to{ transform:scale(1.15) translate(-20px,10px);} }
+#cta .cta-title{ font-size:clamp(2.6rem,6vw,5rem); position:relative; z-index:1; max-width:900px; margin:0 auto 2rem; }
+#cta .cta-actions{ position:relative; z-index:1; display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+
+/* ============================================================
+   FOOTER
+============================================================ */
+footer{ border-top:1px solid var(--line); padding:4.5rem 0 2rem; }
+.footer-top{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:3rem; margin-bottom:3.5rem; }
+.footer-col h5{
+  font-family:var(--font-mono); font-size:.68rem; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--silver-dim); margin-bottom:1.2rem;
+}
+.footer-col ul{ list-style:none; padding:0; margin:0; display:grid; gap:.7rem; }
+.footer-col a{ color:var(--silver); font-size:.9rem; transition:color .3s; }
+.footer-col a:hover{ color:var(--amber); }
+.footer-divider{ height:1px; background:var(--line); position:relative; overflow:hidden; margin-bottom:1.6rem; }
+.footer-divider::after{
+  content:''; position:absolute; left:-30%; top:0; width:30%; height:100%;
+  background:linear-gradient(90deg, transparent, var(--amber), transparent);
+  animation:sweep 5s linear infinite;
+}
+@keyframes sweep{ to{ left:130%; } }
+.footer-bottom{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem; align-items:center; }
+.footer-bottom p{ margin:0; font-size:.78rem; }
+.social-icons{ display:flex; gap:1rem; }
+.social-icons a{
+  width:38px; height:38px; border-radius:50%; border:1px solid var(--line); display:flex; align-items:center; justify-content:center;
+  color:var(--silver-dim); transition:all .3s;
+}
+.social-icons a:hover{ color:var(--void); background:var(--amber); border-color:var(--amber); }
+
+#back-to-top{
+  position:fixed; bottom:2rem; right:2rem; z-index:500;
+  width:48px; height:48px; border-radius:50%; background:var(--steel-800); border:1px solid var(--line);
+  color:var(--white); display:flex; align-items:center; justify-content:center;
+  opacity:0; visibility:hidden; transform:translateY(10px);
+  transition:all .4s var(--ease);
+}
+#back-to-top.show{ opacity:1; visibility:visible; transform:translateY(0); }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<div id="preloader">
+  <div class="pre-mark">FERROVIA — INITIALIZING STRUCTURE</div>
+  <div class="pre-bar"></div>
+</div>
+
+<div id="spine-wrap">
+  <div id="spine-track"></div>
+  <div id="spine-fill"></div>
+  <div id="spine-load">000 kN</div>
+</div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#hero" class="brand"><i class="fa-solid fa-cube" style="color:var(--amber)"></i>FERRO<span>VIA</span></a>
+  <ul class="nav-links">
+    <li><a href="#products" class="nav-link">Systems</a></li>
+    <li><a href="#features" class="nav-link">Engineering</a></li>
+    <li><a href="#industries" class="nav-link">Industries</a></li>
+    <li><a href="#timeline" class="nav-link">Company</a></li>
+    <li><a href="#gallery" class="nav-link">Gallery</a></li>
+  </ul>
+  <a href="#cta" class="nav-cta magnetic">Get Quote</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div id="hero-bg"></div>
+  <div class="hero-particles" id="particles"></div>
+  <div class="grid-overlay" style="opacity:.5"></div>
+
+  <div class="hero-content container-wide">
+    <div class="hero-eyebrow-row reveal in">
+      <span class="eyebrow">Est. 1994 — Steel Engineering Division</span>
+    </div>
+    <h1 class="hero-title">
+      <span class="word"><span>ENGINEERED</span></span><br>
+      <span class="word"><span>FOR</span></span>
+      <span class="word"><span>MAXIMUM</span></span><br>
+      <span class="word"><span>DENSITY.</span></span>
+    </h1>
+    <p class="hero-sub reveal in" style="transition-delay:.6s;">
+      FERROVIA builds the racking systems, mezzanine floors and load-bearing infrastructure that hold modern logistics upright — engineered to hold, not just to store.
+    </p>
+    <div class="hero-actions reveal in" style="transition-delay:.75s;">
+      <a href="#products" class="btn-lux primary magnetic">Explore Systems <i class="fa-solid fa-arrow-right"></i></a>
+      <a href="#cta" class="btn-lux magnetic">Request Load Plan <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+    </div>
+  </div>
+
+  <div class="hero-meta">
+    <div><div class="num" data-count="42000">0</div><div class="lbl">Tonnes Certified / Year</div></div>
+    <div><div class="num" data-count="118">0</div><div class="lbl">Countries Deployed</div></div>
+  </div>
+
+  <div class="scroll-indicator"><div class="line"></div>SCROLL</div>
+</section>
+
+<!-- STAT STRIP -->
+<section id="stat-strip">
+  <div class="container-wide">
+    <div class="stat-row">
+      <div class="stat-item reveal"><div class="num"><span data-count="30">0</span><span class="suffix">yrs</span></div><div class="lbl">Structural Engineering</div></div>
+      <div class="stat-item reveal" style="transition-delay:.1s;"><div class="num"><span data-count="4200">0</span><span class="suffix">kg</span></div><div class="lbl">Max UDL Per Bay</div></div>
+      <div class="stat-item reveal" style="transition-delay:.2s;"><div class="num"><span data-count="99">0</span><span class="suffix">.9%</span></div><div class="lbl">Load Certification Pass</div></div>
+      <div class="stat-item reveal" style="transition-delay:.3s;"><div class="num"><span data-count="6">0</span><span class="suffix">hr</span></div><div class="lbl">Average Install Time / Bay</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products" class="section-pad">
+  <div class="container-wide section-head reveal">
+    <div>
+      <span class="eyebrow">System Catalogue</span>
+      <h2 class="section-title">Five load paths. One engineering standard.</h2>
+    </div>
+    <p style="max-width:360px;">Every system below is stress-tested to ISO warehouse racking standards and rated for real, published load capacities — not marketing numbers.</p>
+  </div>
+</section>
+
+<div class="product-panel">
+  <div class="product-bignum">01</div>
+  <div class="container-wide">
+    <div class="product-grid">
+      <div class="product-media reveal-scale">
+        <span class="tag">Selective Access</span>
+        <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80" alt="Pallet racking system" loading="lazy">
+      </div>
+      <div class="product-copy reveal">
+        <span class="eyebrow">01 — Pallet Racks</span>
+        <h3 class="product-title">Selective Pallet Racking</h3>
+        <p class="product-desc">Direct forklift access to every pallet position. The industry backbone — engineered here with cold-rolled steel uprights and a boxed beam profile that resists twist under eccentric load.</p>
+        <ul class="product-specs">
+          <li><span>Max Bay Load</span><span>4,200 kg</span></li>
+          <li><span>Beam Span</span><span>1.8m – 3.6m</span></li>
+          <li><span>Upright Gauge</span><span>2.0mm cold steel</span></li>
+          <li><span>Finish</span><span>Epoxy powder coat</span></li>
+        </ul>
+        <a href="#cta" class="btn-lux magnetic" style="margin-top:2rem;">Configure Bay <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="product-panel">
+  <div class="product-bignum">02</div>
+  <div class="container-wide">
+    <div class="product-grid">
+      <div class="product-media reveal-scale">
+        <span class="tag">Long / Irregular Loads</span>
+        <img src="https://images.unsplash.com/photo-1601058268499-e52658b8bb88?auto=format&fit=crop&w=1200&q=80" alt="Cantilever racking system" loading="lazy">
+      </div>
+      <div class="product-copy reveal">
+        <span class="eyebrow">02 — Cantilever Racks</span>
+        <h3 class="product-title">Cantilever Storage Arms</h3>
+        <p class="product-desc">Arm-based storage for timber, pipe, and extrusions with no front columns to obstruct loading. Base engineered for lateral stability under single-sided arm loading.</p>
+        <ul class="product-specs">
+          <li><span>Arm Capacity</span><span>up to 3,000 kg</span></li>
+          <li><span>Column Height</span><span>up to 8.5m</span></li>
+          <li><span>Arm Length</span><span>0.6m – 1.8m</span></li>
+          <li><span>Base Type</span><span>Single / double-sided</span></li>
+        </ul>
+        <a href="#cta" class="btn-lux magnetic" style="margin-top:2rem;">Configure Bay <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="product-panel">
+  <div class="product-bignum">03</div>
+  <div class="container-wide">
+    <div class="product-grid">
+      <div class="product-media reveal-scale">
+        <span class="tag">Vertical Expansion</span>
+        <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=1200&q=80" alt="Mezzanine floor system" loading="lazy">
+      </div>
+      <div class="product-copy reveal">
+        <span class="eyebrow">03 — Mezzanine Floors</span>
+        <h3 class="product-title">Structural Mezzanine Floors</h3>
+        <p class="product-desc">Double usable floor area without moving walls. Bolted steel frame with engineered decking, rated for pedestrian, pallet-truck or heavy machine loading.</p>
+        <ul class="product-specs">
+          <li><span>Floor Load</span><span>up to 1,000 kg/m²</span></li>
+          <li><span>Bay Span</span><span>up to 6.0m clear</span></li>
+          <li><span>Deck Options</span><span>Chipboard / steel plate</span></li>
+          <li><span>Design Life</span><span>50+ years</span></li>
+        </ul>
+        <a href="#cta" class="btn-lux magnetic" style="margin-top:2rem;">Configure Bay <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="product-panel">
+  <div class="product-bignum">04</div>
+  <div class="container-wide">
+    <div class="product-grid">
+      <div class="product-media reveal-scale">
+        <span class="tag">Retail Grade</span>
+        <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80" alt="Display racking system" loading="lazy">
+      </div>
+      <div class="product-copy reveal">
+        <span class="eyebrow">04 — Display Racks</span>
+        <h3 class="product-title">Retail Display Systems</h3>
+        <p class="product-desc">The same structural discipline as our warehouse systems, finished for the shop floor — modular shelving, slat panels and end-caps that merchandise as well as they carry weight.</p>
+        <ul class="product-specs">
+          <li><span>Shelf Load</span><span>up to 180 kg</span></li>
+          <li><span>Modular Widths</span><span>0.6m / 0.9m / 1.2m</span></li>
+          <li><span>Finish Options</span><span>12 RAL colours</span></li>
+          <li><span>Assembly</span><span>Tool-free clip system</span></li>
+        </ul>
+        <a href="#cta" class="btn-lux magnetic" style="margin-top:2rem;">Configure Bay <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="product-panel">
+  <div class="product-bignum">05</div>
+  <div class="container-wide">
+    <div class="product-grid">
+      <div class="product-media reveal-scale">
+        <span class="tag">High Density</span>
+        <img src="https://images.unsplash.com/photo-1616401784845-180882ba9ba8?auto=format&fit=crop&w=1200&q=80" alt="Heavy duty warehouse racking" loading="lazy">
+      </div>
+      <div class="product-copy reveal">
+        <span class="eyebrow">05 — Heavy Duty Racks</span>
+        <h3 class="product-title">Heavy Duty Storage Racks</h3>
+        <p class="product-desc">Drive-in and push-back configurations for maximum pallet density per square metre — engineered for cold storage, bulk goods and continuous forklift traffic.</p>
+        <ul class="product-specs">
+          <li><span>Max Bay Load</span><span>12,000 kg</span></li>
+          <li><span>Pallet Depth</span><span>up to 6 deep</span></li>
+          <li><span>Rail Type</span><span>Reinforced C-rail</span></li>
+          <li><span>Environment</span><span>Ambient / cold chain</span></li>
+        </ul>
+        <a href="#cta" class="btn-lux magnetic" style="margin-top:2rem;">Configure Bay <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features" class="section-pad">
+  <div class="container-wide">
+    <div class="section-head reveal">
+      <div>
+        <span class="eyebrow">Why It Holds</span>
+        <h2 class="section-title">Engineering decisions you never see, until the load goes on.</h2>
+      </div>
+    </div>
+
+    <div class="feature-list">
+      <div class="feature-card reveal" data-tilt>
+        <div class="feature-icon"><i class="fa-solid fa-weight-hanging"></i></div>
+        <div>
+          <span class="feature-num">01 / Load</span>
+          <h4 class="feature-title">Heavy Load Capacity</h4>
+          <p style="margin:0;">Every frame rated and certified to its published UDL — tested to failure in-house before it's rated for your floor.</p>
+        </div>
+      </div>
+      <div class="feature-card reveal" data-tilt style="transition-delay:.05s;">
+        <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <div>
+          <span class="feature-num">02 / Coating</span>
+          <h4 class="feature-title">Rust Resistant Finish</h4>
+          <p style="margin:0;">Zinc-phosphate pre-treatment and epoxy powder coat rated for humid, coastal and cold-chain environments.</p>
+        </div>
+      </div>
+      <div class="feature-card reveal" data-tilt style="transition-delay:.1s;">
+        <div class="feature-icon"><i class="fa-solid fa-ruler-combined"></i></div>
+        <div>
+          <span class="feature-num">03 / Fit</span>
+          <h4 class="feature-title">Custom Sizes On Demand</h4>
+          <p style="margin:0;">Bay width, beam span and upright height configured to your floor plate — not the other way around.</p>
+        </div>
+      </div>
+      <div class="feature-card reveal" data-tilt style="transition-delay:.15s;">
+        <div class="feature-icon"><i class="fa-solid fa-industry"></i></div>
+        <div>
+          <span class="feature-num">04 / Material</span>
+          <h4 class="feature-title">Industrial Grade Steel</h4>
+          <p style="margin:0;">Cold-rolled, high-tensile steel sourced and mill-certified for every production run — full traceability included.</p>
+        </div>
+      </div>
+      <div class="feature-card reveal" data-tilt style="transition-delay:.2s;">
+        <div class="feature-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+        <div>
+          <span class="feature-num">05 / Install</span>
+          <h4 class="feature-title">Bolt-Together Installation</h4>
+          <p style="margin:0;">No welding on site. Boltless beam-to-frame connections mean a certified crew installs a standard bay in under six hours.</p>
+        </div>
+      </div>
+      <div class="feature-card reveal" data-tilt style="transition-delay:.25s;">
+        <div class="feature-icon"><i class="fa-solid fa-infinity"></i></div>
+        <div>
+          <span class="feature-num">06 / Lifespan</span>
+          <h4 class="feature-title">Built For Decades</h4>
+          <p style="margin:0;">Structural steel frames designed for a 50-year service life under rated, continuous industrial load.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON -->
+<section id="compare" class="section-pad" style="background:var(--steel-900); border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+  <div class="container-wide">
+    <div class="section-head reveal">
+      <div>
+        <span class="eyebrow">Compare Systems</span>
+        <h2 class="section-title">Choosing the right load path for your floor.</h2>
+      </div>
+    </div>
+    <div class="compare-wrap reveal">
+      <table class="compare">
+        <thead>
+          <tr>
+            <th>System</th>
+            <th>Max Load / Bay</th>
+            <th>Density</th>
+            <th>Forklift Direct Access</th>
+            <th>Best For</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="hl">Pallet Racks</td>
+            <td>4,200 kg</td>
+            <td>Medium</td>
+            <td><i class="fa-solid fa-check"></i></td>
+            <td>General mixed-SKU warehousing</td>
+          </tr>
+          <tr>
+            <td class="hl">Cantilever Racks</td>
+            <td>3,000 kg / arm</td>
+            <td>Low</td>
+            <td><i class="fa-solid fa-check"></i></td>
+            <td>Timber, pipe, long stock</td>
+          </tr>
+          <tr>
+            <td class="hl">Mezzanine Floors</td>
+            <td>1,000 kg/m²</td>
+            <td>High (vertical)</td>
+            <td><i class="fa-solid fa-xmark"></i></td>
+            <td>Expanding floor area</td>
+          </tr>
+          <tr>
+            <td class="hl">Display Racks</td>
+            <td>180 kg / shelf</td>
+            <td>Medium</td>
+            <td><i class="fa-solid fa-xmark"></i></td>
+            <td>Retail, showroom</td>
+          </tr>
+          <tr>
+            <td class="hl">Heavy Duty Racks</td>
+            <td>12,000 kg</td>
+            <td>Very High</td>
+            <td><i class="fa-solid fa-check"></i></td>
+            <td>Cold storage, bulk goods</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- INDUSTRIES -->
+<section id="industries" class="section-pad">
+  <div class="container-wide">
+    <div class="section-head reveal">
+      <div>
+        <span class="eyebrow">Deployed Across</span>
+        <h2 class="section-title">Every industry that needs its inventory standing up.</h2>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4 reveal">
+        <div class="industry-panel"><i class="fa-solid fa-truck-ramp-box"></i><h4>3PL &amp; Logistics</h4><p>High-turn pallet flow across mixed-SKU distribution centres.</p></div>
+      </div>
+      <div class="col-md-4 reveal" style="transition-delay:.05s;">
+        <div class="industry-panel"><i class="fa-solid fa-snowflake"></i><h4>Cold Chain</h4><p>Frame systems rated for sustained sub-zero and thermal cycling.</p></div>
+      </div>
+      <div class="col-md-4 reveal" style="transition-delay:.1s;">
+        <div class="industry-panel"><i class="fa-solid fa-cart-shopping"></i><h4>Retail &amp; E-commerce</h4><p>Fulfilment-grade density with pick-face accessibility.</p></div>
+      </div>
+      <div class="col-md-4 reveal" style="transition-delay:.15s;">
+        <div class="industry-panel"><i class="fa-solid fa-gears"></i><h4>Manufacturing</h4><p>Raw material and WIP storage engineered around production flow.</p></div>
+      </div>
+      <div class="col-md-4 reveal" style="transition-delay:.2s;">
+        <div class="industry-panel"><i class="fa-solid fa-plane"></i><h4>Aerospace &amp; Defense</h4><p>Traceable steel and certified load ratings for audited facilities.</p></div>
+      </div>
+      <div class="col-md-4 reveal" style="transition-delay:.25s;">
+        <div class="industry-panel"><i class="fa-solid fa-tractor"></i><h4>Agriculture</h4><p>Cantilever and bulk systems for feed, seed and equipment yards.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section id="timeline" class="section-pad" style="background:var(--steel-900); border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+  <div class="container-wide">
+    <div class="section-head reveal">
+      <div>
+        <span class="eyebrow">Company Timeline</span>
+        <h2 class="section-title">Three decades of load-bearing decisions.</h2>
+      </div>
+    </div>
+    <div class="timeline">
+      <div class="timeline-fill" id="timelineFill"></div>
+      <div class="timeline-item reveal">
+        <span class="timeline-year">1994</span>
+        <h4>Founded on the shop floor</h4>
+        <p>Started as a two-machine fabrication shop building custom shelving for local distributors.</p>
+      </div>
+      <div class="timeline-item reveal">
+        <span class="timeline-year">2003</span>
+        <h4>First ISO load certification</h4>
+        <p>Became one of the first regional manufacturers to in-house certify rack loading to ISO warehouse standards.</p>
+      </div>
+      <div class="timeline-item reveal">
+        <span class="timeline-year">2012</span>
+        <h4>Heavy duty &amp; cold-chain expansion</h4>
+        <p>Launched drive-in and push-back systems engineered specifically for cold storage operators.</p>
+      </div>
+      <div class="timeline-item reveal">
+        <span class="timeline-year">2019</span>
+        <h4>Mezzanine &amp; structural division</h4>
+        <p>Opened a dedicated structural engineering team for multi-level mezzanine and platform projects.</p>
+      </div>
+      <div class="timeline-item reveal">
+        <span class="timeline-year">2026</span>
+        <h4>118 countries, one standard</h4>
+        <p>Every bay we ship — anywhere in the world — is held to the same certified load standard.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery" class="section-pad">
+  <div class="container-wide">
+    <div class="section-head reveal">
+      <div>
+        <span class="eyebrow">In The Field</span>
+        <h2 class="section-title">Structures at work, not just on paper.</h2>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-7 reveal-scale">
+        <div class="gallery-item" style="height:420px;">
+          <img src="https://images.unsplash.com/photo-1587293852726-70cdb56c2866?auto=format&fit=crop&w=1100&q=80" alt="Warehouse floor with racking">
+          <div class="overlay"><span>Distribution Centre — Selective Racking</span></div>
+        </div>
+      </div>
+      <div class="col-md-5 reveal-scale" style="transition-delay:.1s;">
+        <div class="gallery-item" style="height:420px;">
+          <img src="https://images.unsplash.com/photo-1601315379734-e3a37b74e6e3?auto=format&fit=crop&w=800&q=80" alt="Steel beam close up">
+          <div class="overlay"><span>Boxed Beam Detail</span></div>
+        </div>
+      </div>
+      <div class="col-md-4 reveal-scale" style="transition-delay:.15s;">
+        <div class="gallery-item" style="height:280px;">
+          <img src="https://images.unsplash.com/photo-1518709268805-4e9042af2176?auto=format&fit=crop&w=700&q=80" alt="Industrial facility interior">
+          <div class="overlay"><span>Cold Storage Install</span></div>
+        </div>
+      </div>
+      <div class="col-md-4 reveal-scale" style="transition-delay:.2s;">
+        <div class="gallery-item" style="height:280px;">
+          <img src="https://images.unsplash.com/photo-1516937941344-00b4e0337589?auto=format&fit=crop&w=700&q=80" alt="Warehouse aisle">
+          <div class="overlay"><span>High Density Aisle</span></div>
+        </div>
+      </div>
+      <div class="col-md-4 reveal-scale" style="transition-delay:.25s;">
+        <div class="gallery-item" style="height:280px;">
+          <img src="https://images.unsplash.com/photo-1567789884554-0b844b597180?auto=format&fit=crop&w=700&q=80" alt="Metal texture detail">
+          <div class="overlay"><span>Powder Coat Finish</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials" class="section-pad" style="background:var(--steel-900); border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+  <div class="container-wide">
+    <div class="section-head reveal" style="justify-content:center; text-align:center; flex-direction:column; align-items:center;">
+      <span class="eyebrow">Trusted On The Floor</span>
+      <h2 class="section-title">What operators say once it's loaded.</h2>
+    </div>
+
+    <div class="testi-track reveal">
+      <div class="testi-slide active">
+        <div class="testi-card">
+          <span class="quote-mark">"</span>
+          <p>The load ratings held up exactly to spec after two years of continuous forklift traffic — no deflection, no callback.</p>
+          <div class="testi-person">
+            <img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=100&q=80" alt="Operations Director">
+            <div><div class="name">Marcus Feld</div><div class="role">Operations Director, Nordlift Logistics</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-slide">
+        <div class="testi-card">
+          <span class="quote-mark">"</span>
+          <p>Their engineering team redesigned our bay spacing around our actual pallet mix instead of selling us a standard layout.</p>
+          <div class="testi-person">
+            <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=100&q=80" alt="Warehouse Manager">
+            <div><div class="name">Priya Raman</div><div class="role">Warehouse Manager, Coldline Foods</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-slide">
+        <div class="testi-card">
+          <span class="quote-mark">"</span>
+          <p>The mezzanine install doubled our usable floor space without touching a single load-bearing wall.</p>
+          <div class="testi-person">
+            <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=100&q=80" alt="Facilities Lead">
+            <div><div class="name">Tom Okafor</div><div class="role">Facilities Lead, Bramwell Manufacturing</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-dots" id="testiDots"></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="mesh"></div>
+  <div class="container-wide">
+    <span class="eyebrow reveal">Start Your Layout</span>
+    <h2 class="cta-title reveal">Tell us the load. <br>We'll engineer the structure.</h2>
+    <div class="cta-actions reveal">
+      <a href="#" class="btn-lux primary magnetic">Request a Load Plan <i class="fa-solid fa-arrow-right"></i></a>
+      <a href="#" class="btn-lux magnetic">Download Spec Sheet <i class="fa-solid fa-file-arrow-down"></i></a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container-wide">
+    <div class="footer-top">
+      <div class="footer-col" style="max-width:280px;">
+        <a href="#hero" class="brand" style="margin-bottom:1rem; display:inline-flex;"><i class="fa-solid fa-cube" style="color:var(--amber)"></i>FERRO<span>VIA</span></a>
+        <p style="font-size:.88rem;">Engineered storage infrastructure for warehouses, retail floors and cold chain — certified, bolted, built to hold.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Systems</h5>
+        <ul>
+          <li><a href="#products">Pallet Racks</a></li>
+          <li><a href="#products">Cantilever Racks</a></li>
+          <li><a href="#products">Mezzanine Floors</a></li>
+          <li><a href="#products">Display Racks</a></li>
+          <li><a href="#products">Heavy Duty Racks</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Company</h5>
+        <ul>
+          <li><a href="#timeline">Our History</a></li>
+          <li><a href="#industries">Industries</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#cta">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Get In Touch</h5>
+        <ul>
+          <li><a href="mailto:engineering@ferrovia.example">engineering@ferrovia.example</a></li>
+          <li><a href="tel:+10000000000">+1 (000) 000-0000</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-divider"></div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Ferrovia Structural Systems. All rights reserved.</p>
+      <div class="social-icons">
+        <a href="#"><i class="fa-brands fa-linkedin-in"></i></a>
+        <a href="#"><i class="fa-brands fa-x-twitter"></i></a>
+        <a href="#"><i class="fa-brands fa-youtube"></i></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div id="back-to-top"><i class="fa-solid fa-arrow-up"></i></div>
+
+<script>
+/* ============================================================
+   PRELOADER
+============================================================ */
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('preloader').classList.add('done'), 1400);
+});
+
+/* ============================================================
+   CUSTOM CURSOR
+============================================================ */
+const dot = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0, rx=0, ry=0;
+window.addEventListener('mousemove', e=>{
+  mx = e.clientX; my = e.clientY;
+  dot.style.left = mx+'px'; dot.style.top = my+'px';
+});
+function animRing(){
+  rx += (mx-rx)*0.18; ry += (my-ry)*0.18;
+  ring.style.left = rx+'px'; ring.style.top = ry+'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+document.querySelectorAll('a, button, .magnetic, [data-tilt]').forEach(el=>{
+  el.addEventListener('mouseenter', ()=>ring.classList.add('hover'));
+  el.addEventListener('mouseleave', ()=>ring.classList.remove('hover'));
+});
+
+/* ============================================================
+   MAGNETIC BUTTONS
+============================================================ */
+document.querySelectorAll('.magnetic').forEach(el=>{
+  el.addEventListener('mousemove', e=>{
+    const r = el.getBoundingClientRect();
+    const relX = e.clientX - r.left - r.width/2;
+    const relY = e.clientY - r.top - r.height/2;
+    el.style.transform = `translate(${relX*0.25}px, ${relY*0.4}px)`;
+  });
+  el.addEventListener('mouseleave', ()=>{ el.style.transform = 'translate(0,0)'; });
+});
+
+/* ============================================================
+   CARD TILT + GLOW
+============================================================ */
+document.querySelectorAll('[data-tilt]').forEach(card=>{
+  card.addEventListener('mousemove', e=>{
+    const r = card.getBoundingClientRect();
+    const px = e.clientX - r.left, py = e.clientY - r.top;
+    card.style.setProperty('--mx', px+'px');
+    card.style.setProperty('--my', py+'px');
+  });
+});
+
+/* ============================================================
+   HERO PARTICLES
+============================================================ */
+const particleField = document.getElementById('particles');
+for(let i=0;i<40;i++){
+  const p = document.createElement('div');
+  p.className='particle';
+  p.style.left = Math.random()*100+'%';
+  p.style.bottom = '-10px';
+  p.style.animationDuration = (8+Math.random()*10)+'s';
+  p.style.animationDelay = (Math.random()*10)+'s';
+  p.style.opacity = 0.2+Math.random()*0.5;
+  particleField.appendChild(p);
+}
+
+/* ============================================================
+   HERO MOUSE PARALLAX
+============================================================ */
+const heroBg = document.getElementById('hero-bg');
+document.getElementById('hero').addEventListener('mousemove', e=>{
+  const r = e.currentTarget.getBoundingClientRect();
+  const px = (e.clientX - r.left)/r.width - 0.5;
+  const py = (e.clientY - r.top)/r.height - 0.5;
+  heroBg.style.transform = `scale(1.12) translate(${px*-16}px, ${py*-16}px)`;
+});
+
+/* ============================================================
+   SCROLL REVEAL
+============================================================ */
+const revealEls = document.querySelectorAll('.reveal, .reveal-scale, .timeline-item');
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){ entry.target.classList.add('in'); }
+  });
+}, {threshold:.18});
+revealEls.forEach(el=>io.observe(el));
+
+/* ============================================================
+   COUNTER ANIMATION
+============================================================ */
+const counters = document.querySelectorAll('[data-count]');
+const counterIO = new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      const el = entry.target;
+      const target = parseInt(el.dataset.count,10);
+      const dur = 1800;
+      const start = performance.now();
+      function tick(now){
+        const p = Math.min((now-start)/dur, 1);
+        const eased = 1 - Math.pow(1-p, 3);
+        el.textContent = Math.floor(eased*target).toLocaleString();
+        if(p<1) requestAnimationFrame(tick);
+        else el.textContent = target.toLocaleString();
+      }
+      requestAnimationFrame(tick);
+      counterIO.unobserve(el);
+    }
+  });
+}, {threshold:.5});
+counters.forEach(c=>counterIO.observe(c));
+
+/* ============================================================
+   NAVBAR SCROLL STATE + ACTIVE LINK
+============================================================ */
+const navbar = document.getElementById('navbar');
+const backToTop = document.getElementById('back-to-top');
+const navLinks = document.querySelectorAll('.nav-link');
+const sections = document.querySelectorAll('section[id]');
+
+window.addEventListener('scroll', ()=>{
+  navbar.classList.toggle('scrolled', window.scrollY > 40);
+  backToTop.classList.toggle('show', window.scrollY > 800);
+
+  let current = '';
+  sections.forEach(sec=>{
+    const top = sec.offsetTop - 160;
+    if(window.scrollY >= top) current = sec.id;
+  });
+  navLinks.forEach(link=>{
+    link.classList.toggle('active', link.getAttribute('href') === '#'+current);
+  });
+});
+
+backToTop.addEventListener('click', ()=>window.scrollTo({top:0, behavior:'smooth'}));
+
+/* ============================================================
+   LOAD-PATH SPINE (scroll progress + rivets + live load readout)
+============================================================ */
+const spineWrap = document.getElementById('spine-wrap');
+const spineFill = document.getElementById('spine-fill');
+const spineLoad = document.getElementById('spine-load');
+if(spineWrap){
+  // generate rivets
+  for(let i=0;i<26;i++){
+    const riv = document.createElement('div');
+    riv.className='spine-rivet';
+    riv.style.top = (i*4)+'%';
+    spineWrap.appendChild(riv);
+  }
+  const maxLoad = 12000;
+  function updateSpine(){
+    const doc = document.documentElement;
+    const scrollPercent = (doc.scrollTop) / (doc.scrollHeight - doc.clientHeight);
+    const pct = Math.max(0, Math.min(1, scrollPercent));
+    spineFill.style.height = (pct*100)+'%';
+    spineLoad.style.top = (pct*100)+'%';
+    spineLoad.textContent = Math.floor(pct*maxLoad).toLocaleString()+' kN';
+  }
+  window.addEventListener('scroll', updateSpine);
+  updateSpine();
+}
+
+/* ============================================================
+   TIMELINE FILL
+============================================================ */
+const timelineEl = document.querySelector('.timeline');
+const timelineFill = document.getElementById('timelineFill');
+if(timelineEl){
+  window.addEventListener('scroll', ()=>{
+    const r = timelineEl.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const visible = Math.min(Math.max(vh*0.7 - r.top, 0), r.height);
+    const pct = Math.min(visible / r.height, 1);
+    timelineFill.style.height = (pct*100)+'%';
+  });
+}
+
+/* ============================================================
+   TESTIMONIAL SLIDER
+============================================================ */
+const slides = document.querySelectorAll('.testi-slide');
+const dotsWrap = document.getElementById('testiDots');
+let activeSlide = 0;
+slides.forEach((s,i)=>{
+  const b = document.createElement('button');
+  if(i===0) b.classList.add('active');
+  b.addEventListener('click', ()=>goToSlide(i));
+  dotsWrap.appendChild(b);
+});
+function goToSlide(i){
+  slides[activeSlide].classList.remove('active');
+  dotsWrap.children[activeSlide].classList.remove('active');
+  activeSlide = i;
+  slides[activeSlide].classList.add('active');
+  dotsWrap.children[activeSlide].classList.add('active');
+}
+setInterval(()=>{ goToSlide((activeSlide+1)%slides.length); }, 5500);
+
+/* ============================================================
+   SMOOTH SCROLL FOR NAV LINKS
+============================================================ */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click', function(e){
+    const target = document.querySelector(this.getAttribute('href'));
+    if(target){
+      e.preventDefault();
+      window.scrollTo({ top: target.offsetTop - 90, behavior:'smooth' });
+    }
+  });
+});
+
+/* ============================================================
+   IMAGE FALLBACK (graceful gradient if Unsplash asset fails)
+============================================================ */
+document.querySelectorAll('img').forEach(img=>{
+  img.addEventListener('error', function(){
+    this.style.background = 'linear-gradient(135deg, #1e2127, #0e0f13)';
+    this.removeAttribute('src');
+  }, {once:true});
+});
+</script>
+
+</body>
+</html>
